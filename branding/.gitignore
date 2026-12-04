@@ -1,0 +1,2 @@
+# os PNGs da marca precisam ir para o repositorio (o .gitignore da raiz ignora *png)
+!*.png
