@@ -103,6 +103,10 @@ def main():
             ('FileDescription = "RustDesk Remote Desktop"',
              f'FileDescription = "{DISPLAY_NAME} - Acesso Remoto"'),
         ])
+        edit(rel, [
+            (r'LegalCopyright = "[^"]*"',
+             'LegalCopyright = "Baseado no RustDesk (AGPL-3.0)"'),
+        ], regex=True)
     edit("flutter/windows/runner/Runner.rc", [
         (r'VALUE "CompanyName", "[^"]*"', f'VALUE "CompanyName", "{COMPANY}"'),
         (r'VALUE "FileDescription", "[^"]*"',
