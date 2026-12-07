@@ -20,13 +20,22 @@ SERVER = "remoto.mmd.com.br"
 KEY = "kPv7Am67Z+FLHhYKju+LHpP4mWfFWBmXcpXTUCdAtxg="
 
 # Opcoes escondidas/travadas no cliente (o usuario nao consegue trocar o servidor).
+# NAO usar "hide-help-cards": no Flutter ele esconde tambem o cartao "Instalar".
 HIDDEN = [
     "hide-server-settings",
     "hide-proxy-settings",
     "hide-websocket-settings",
-    "hide-help-cards",
     "hide-powered-by-me",
 ]
+
+# Servidor gravado como configuracao "forcada" (override), como fazem os clientes
+# personalizados oficiais. Sem isso o app acha que usa o servidor publico do RustDesk
+# (mostra "configure seu proprio servidor" e aplica limites de servidor publico).
+OVERRIDE = {
+    "custom-rendezvous-server": SERVER,
+    "relay-server": SERVER,
+    "key": KEY,
+}
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ASSETS = os.path.join(ROOT, "branding", "assets")
@@ -82,6 +91,8 @@ def main():
     print("== Opcoes travadas ==")
     inserts = "\n".join(
         f'        b.insert("{k}".to_owned(), "Y".to_owned());' for k in HIDDEN)
+    overrides = "\n".join(
+        f'        o.insert("{k}".to_owned(), "{v}".to_owned());' for k, v in OVERRIDE.items())
     edit("src/common.rs", [
         ("pub fn load_custom_client() {\n",
          "pub fn load_custom_client() {\n    remote_mmd_settings();\n"),
@@ -91,6 +102,10 @@ def main():
          "    {\n"
          "        let mut b = config::BUILTIN_SETTINGS.write().unwrap();\n"
          f"{inserts}\n"
+         "    }\n"
+         "    {\n"
+         "        let mut o = config::OVERWRITE_SETTINGS.write().unwrap();\n"
+         f"{overrides}\n"
          "    }\n"
          "}\n\n"
          "pub fn read_custom_client(config: &str) {\n"),
